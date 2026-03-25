@@ -1,0 +1,394 @@
+.dark-theme .table,
+.dark-theme table,
+.dark-theme .table-bordered,
+.dark-theme .table-hover {
+    /* ...existing code... */
+    border-color: #22305a !important;
+}
+
+.dark-theme th,
+.dark-theme thead th,
+.dark-theme td,
+.dark-theme tbody td {
+    border-color: #22305a !important;
+}
+
+/* Dark Theme Styles */
+.dark-theme {
+    background: #101624 !important;
+    color: #ffffff !important;
+}
+
+.dark-theme h1,
+.dark-theme h2,
+.dark-theme h3,
+.dark-theme h4,
+.dark-theme h5,
+.dark-theme h6,
+.dark-theme label,
+.dark-theme p {
+    color: #ffffff !important;
+}
+
+.dark-theme .card {
+    background: #18213a !important;
+    color: #ffffff !important;
+    border: 1px solid #22305a !important;
+}
+
+.dark-theme .navbar {
+    background: #0d1933 !important;
+    color: #e3e6ea !important;
+}
+
+.table,
+table,
+.table-bordered,
+.table-hover,
+th,
+thead th,
+td,
+tbody td {
+    color: #000000 !important;
+}
+
+.dark-theme .table,
+.dark-theme table,
+.dark-theme .table-bordered,
+.dark-theme .table-hover {
+    background: #101624 !important;
+    color: #ffffff !important;
+}
+
+.dark-theme th,
+.dark-theme thead th {
+    background: #18213a !important;
+    color: #ffffff !important;
+}
+
+.dark-theme td,
+.dark-theme tbody td {
+    background: #101624 !important;
+    color: #ffffff !important;
+}
+
+.dark-theme tr:hover td,
+.dark-theme tr:hover th {
+    background: #18213a !important;
+    color: #ffffff !important;
+}
+
+.dark-theme .form-control,
+.dark-theme .form-select {
+    background: #1a2238 !important;
+    color: #e3e6ea !important;
+    border: 1px solid #22305a !important;
+}
+
+.dark-theme .btn-primary {
+    background: linear-gradient(90deg, #1565c0 0%, #0d47a1 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 0 10px rgba(21, 101, 192, 0.5);
+}
+
+.dark-theme .btn-primary:hover {
+    background: linear-gradient(90deg, #1976d2 0%, #1565c0 100%) !important;
+    box-shadow: 0 0 20px rgba(21, 101, 192, 0.8);
+}
+
+.dark-theme .btn-outline-primary {
+    color: #4fc3f7 !important;
+    border-color: #4fc3f7 !important;
+}
+
+.dark-theme .btn-outline-primary:hover {
+    background: #4fc3f7 !important;
+    color: #101624 !important;
+}
+
+.dark-theme .btn-outline-success {
+    color: #81c784 !important;
+    border-color: #81c784 !important;
+}
+
+.dark-theme .btn-outline-success:hover {
+    background: #81c784 !important;
+    color: #101624 !important;
+}
+
+/* Animated Gradient Background */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    color: #000000;
+    background: #f8f9fa;
+}
+
+/* Remove dark background animation for light theme */
+
+/* Navbar Glass Effect */
+.navbar {
+    background: rgba(20, 20, 20, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.4s;
+}
+
+/* Floating Cards */
+
+.card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e3e6ea;
+    box-shadow: 0 4px 24px 0 rgba(0, 0, 0, 0.08);
+    transition: all 0.4s;
+    animation: cardFade 1s ease;
+}
+
+.card:hover {
+    transform: translateY(-10px) scale(1.04);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Card Animation */
+@keyframes cardFade {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Neon Glow Buttons */
+.btn {
+    border-radius: 10px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(90deg, #00c6ff, #0072ff);
+    border: none;
+    color: white;
+    box-shadow: 0 0 10px rgba(0, 114, 255, 0.5);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(0, 114, 255, 0.9);
+}
+
+/* Outline Buttons */
+.btn-outline-primary {
+    color: #61dafb;
+    border: 1px solid #61dafb;
+}
+
+.btn-outline-primary:hover {
+    background: #61dafb;
+    color: #111;
+    box-shadow: 0 0 15px #61dafb;
+}
+
+/* Animated Inputs */
+input,
+select,
+textarea,
+.form-control,
+.form-select {
+    background: #fff !important;
+    color: #212529 !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 10px !important;
+    padding: 10px;
+    transition: all 0.3s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #007bff !important;
+    box-shadow: 0 0 12px rgba(0, 123, 255, 0.2) !important;
+    transform: scale(1.02);
+}
+
+/* Table Styling */
+table {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th {
+    background: #f1f3f5;
+    color: #007bff;
+}
+
+tr {
+    transition: all 0.3s;
+}
+
+tr:hover {
+    background: #f8f9fa;
+    transform: scale(1.01);
+}
+
+/* Title Animation */
+.display-6 {
+    animation: fadeSlide 1s ease;
+}
+
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Alerts */
+.alert {
+    border-radius: 10px;
+    background: linear-gradient(90deg, #23272b, #181a1b);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #111;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #61dafb;
+}
+
+/* Placeholder Styling */
+::placeholder {
+    color: #999 !important;
+    opacity: 1 !important;
+}
+
+.dark-theme ::placeholder,
+.dark-theme input::placeholder,
+.dark-theme textarea::placeholder,
+.dark-theme .form-control::placeholder {
+    color: #8b9eb7 !important;
+    opacity: 1 !important;
+}
+
+/* Custom Form Switch Styling (GST Toggle) */
+.form-switch {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.form-switch .form-check-input {
+    cursor: pointer;
+    transform: scale(1.4);
+    margin-top: 0;
+    margin-right: 1rem;
+}
+
+.form-switch .form-check-label {
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.form-switch .form-check-input:checked {
+    background-color: #0072ff !important;
+    border-color: #0072ff !important;
+    box-shadow: 0 0 15px rgba(0, 114, 255, 0.6) !important;
+}
+
+.dark-theme .form-switch .form-check-input {
+    background-color: #2b3a5a !important;
+    border-color: #22305a !important;
+}
+
+.dark-theme .form-switch .form-check-input:checked {
+    background-color: #4fc3f7 !important;
+    border-color: #4fc3f7 !important;
+    box-shadow: 0 0 15px rgba(79, 195, 247, 0.8) !important;
+}
+
+/* Override text-muted explicitly */
+.text-muted {
+    color: #000000 !important;
+}
+
+.dark-theme .text-muted {
+    color: #ffffff !important;
+}
+
+/* Print and PDF Generation Styles */
+@media print {
+    @page {
+        margin: 0.8cm;
+        /* Smaller margins to fit more content */
+    }
+
+    *,
+    .text-primary,
+    .text-secondary,
+    .text-success,
+    .text-danger,
+    .text-warning,
+    .text-info,
+    .text-light,
+    .text-dark,
+    .text-muted,
+    .fw-bold,
+    .fw-medium,
+    .fw-semibold {
+        color: #000 !important;
+        text-shadow: none !important;
+    }
+
+    nav.navbar,
+    .no-print,
+    button#themeToggle,
+    .mobile-top-header,
+    .mobile-bottom-nav {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 15px !important;
+        box-shadow: none !important;
+    }
+
+    .table td,
+    .table th {
+        background-color: #fff !important;
+        border-color: #000 !important;
+        /* Ensure table borders are also black */
+    }
+}

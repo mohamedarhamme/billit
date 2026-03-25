@@ -1,0 +1,63 @@
+# User Journey Flowchart - BillIt System
+
+A Flowchart breaks down a specific process into step-by-step logical actions and decisions. This flowchart illustrates the typical user journey from accessing the application to successfully creating and saving a new invoice.
+
+## Invoice Creation Process Flow
+
+```mermaid
+flowchart TD
+    %% Start points
+    Start([User visits /login/]) --> Auth
+    
+    %% Authentication
+    Auth{Is User logged in?}
+    Auth -- "No" --> LoginBox[Enter Username & Password]
+    LoginBox --> Validate{Valid Credentials?}
+    Validate -- "No" --> DisplayErr[Show Error Message] --> LoginBox
+    Validate -- "Yes" --> Dashboard
+    Auth -- "Yes" --> Dashboard
+    
+    %% Dashboard
+    Dashboard[View Dashboard Overview] --> Action{Choose Action}
+    Action -- "Manage Old Invoices" --> List[View Invoice List]
+    Action -- "Manage Inventory" --> Products[View Products List]
+    Action -- "Create New Bill" --> ClickNew[Click 'New Invoice']
+    
+    %% Invoice Creation Form
+    ClickNew --> LoadForm[Load Form with Today's Date & Auto-Generated ID]
+    
+    %% Customer Details
+    LoadForm --> TypeC[Type Customer Phone/Name]
+    TypeC --> AutoC{Exists in DB?}
+    AutoC -- "Yes" --> AutofillC[Select & Autofill Customer Details]
+    AutoC -- "No" --> NewC[System will create new Customer on Save]
+    AutofillC --> AddP
+    NewC --> AddP
+    
+    %% Product Details
+    AddP[Type Product Name in Row] --> AutoP{Exists in DB?}
+    AutoP -- "Yes" --> AutofillP[Select & Autofill Price]
+    AutoP -- "No" --> ManualP[Manually enter Price & Quantity]
+    AutofillP --> Math[Calculate Row Total]
+    ManualP --> Math
+    
+    %% Calculations
+    Math --> MoreP{Add another Product?}
+    MoreP -- "Yes" --> AddP
+    MoreP -- "No" --> ApplyTaxes[Apply GST Toggle & Discounts]
+    
+    %% Finalizing
+    ApplyTaxes --> GrandTotal[Calculate Final Subtotal & Grand Total]
+    GrandTotal --> Save[Click 'Save Invoice']
+    
+    %% Save & Exit
+    Save --> DB[(Save to \n MySQL Database)]
+    DB --> Success[Redirect to Invoice View/Print Screen]
+    Success --> End([Process Complete])
+```
+
+## Flowchart Key
+* **Oval (Start/End):** Marks the beginning and end of the user's workflow.
+* **Diamond (Decisions):** Points where the system makes a logical choice (e.g., checking if the password is correct, or if a customer already exists in the database).
+* **Rectangle (Process/Action):** Steps the user or system takes (e.g., viewing the dashboard, calculating the math).
+* **Cylinder (Database):** Denotes writing to permanent storage.

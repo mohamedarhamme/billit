@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - BillIt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v=3.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- PWA Settings -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#4facfe">
+    <link rel="apple-touch-icon" href="/static/icons/icon-192x192.png">
+
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">BillIt</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/invoices/create/' %}active{% endif %}"
+                            href="/invoices/create/">New Invoice</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/invoices/' %}active{% endif %}" href="/invoices/">Old
+                            Invoice</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/products/' %}active{% endif %}"
+                            href="/products/">Products</a>
+                    </li>
+                </ul>
+                <span class="navbar-text me-3 text-light fw-bold">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-person-circle me-1" viewBox="0 0 16 16">
+                        <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                        <path fill-rule="evenodd"
+                            d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1z" />
+                    </svg>
+                    {{ request.user.username|default:"Admin" }}
+                </span>
+
+                <button id="themeToggle" class="btn btn-outline-light me-2" type="button">Toggle Theme</button>
+                <a href="/logout/" class="btn btn-outline-light">Logout</a>
+            </div>
+        </div>
+    </nav>
+    <script>
+        // Simple dark/light theme toggle
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('themeToggle');
+            const body = document.body;
+            function setTheme(theme) {
+                if (theme === 'dark') {
+                    body.classList.add('dark-theme');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    body.classList.remove('dark-theme');
+                    localStorage.setItem('theme', 'light');
+                }
+            }
+            themeToggle.addEventListener('click', function () {
+                if (body.classList.contains('dark-theme')) {
+                    setTheme('light');
+                } else {
+                    setTheme('dark');
+                }
+            });
+            // On load
+            setTheme(localStorage.getItem('theme') || 'light');
+        });
+    </script>
+    <div class="container mt-2">
+        <!-- Welcome Message -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0 fw-bold">Dashboard Overview</h2>
+            <div>
+                <span class="text-muted" id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- Summary Cards Row -->
+        <div class="row mb-4 g-4">
+            <!-- This Month's Invoices -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 summary-card bg-primary-gradient text-white border-0 shadow-sm">
+                    <div class="card-body position-relative overflow-hidden">
+                        <h6 class="card-title text-uppercase fw-semibold mb-2 opacity-75">Monthly Invoices</h6>
+                        <h2 class="display-5 fw-bold mb-0">{{ this_month_invoices }}</h2>
+                        <div class="card-icon position-absolute opacity-25">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" fill="currentColor"
+                                class="bi bi-receipt" viewBox="0 0 16 16">
+                                <path
+                                    d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v12a.5.5 0 0 1-.053.224l-.5 1a.5.5 0 0 1-.8.13L13 14.707l-.646.647a.5.5 0 0 1-.708 0L11 14.707l-.646.647a.5.5 0 0 1-.708 0L9 14.707l-.646.647a.5.5 0 0 1-.708 0L7 14.707l-.646.647a.5.5 0 0 1-.708 0L5 14.707l-.646.647a.5.5 0 0 1-.708 0L3 14.707l-.646.647a.5.5 0 0 1-.801-.13l-.5-1A.5.5 0 0 1 1 14V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27zm.217 1.338L2 2.118v11.764l.137.274.51-.51a.5.5 0 0 1 .707 0l.646.647.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.509.509.137-.274V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0l-.509-.51z" />
+                                <path
+                                    d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5zm8-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- This Month's Sales -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 summary-card bg-success-gradient text-white border-0 shadow-sm">
+                    <div class="card-body position-relative overflow-hidden">
+                        <h6 class="card-title text-uppercase fw-semibold mb-2 opacity-75">Monthly Sales</h6>
+                        <h2 class="display-5 fw-bold mb-0">₹{{ this_month_sales }}</h2>
+                        <div class="card-icon position-absolute opacity-25">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" fill="currentColor"
+                                class="bi bi-currency-rupee" viewBox="0 0 16 16">
+                                <path
+                                    d="M4 3.06h2.726c1.22 0 2.12.575 2.325 1.724H4v1.051h5.051C8.855 7.001 8 7.558 6.788 7.558H4v1.317L8.437 14h2.11L6.095 8.884h.855c2.316-.018 3.465-1.476 3.688-3.049H12V4.784h-1.345c-.08-.778-.357-1.335-.793-1.732H12V2H4v1.06Z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Invoices -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 summary-card bg-info-gradient text-white border-0 shadow-sm">
+                    <div class="card-body position-relative overflow-hidden">
+                        <h6 class="card-title text-uppercase fw-semibold mb-2 opacity-75">Today's Invoices</h6>
+                        <h2 class="display-5 fw-bold mb-0">{{ todays_invoices }}</h2>
+                        <div class="card-icon position-absolute opacity-25">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" fill="currentColor"
+                                class="bi bi-calendar-check" viewBox="0 0 16 16">
+                                <path
+                                    d="M10.854 7.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 9.793l2.646-2.647a.5.5 0 0 1 .708 0z" />
+                                <path
+                                    d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Sales -->
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 summary-card text-white border-0 shadow-sm" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">
+                    <div class="card-body position-relative overflow-hidden">
+                        <h6 class="card-title text-uppercase fw-semibold mb-2 opacity-75">Today's Sales</h6>
+                        <h2 class="display-5 fw-bold mb-0">₹{{ todays_sales }}</h2>
+                        <div class="card-icon position-absolute opacity-25">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" fill="currentColor" class="bi bi-graph-up-arrow" viewBox="0 0 16 16">
+                              <path fill-rule="evenodd" d="M0 0h1v15h15v1H0V0Zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5Z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Quick Actions -->
+            <div class="col-md-4 order-md-2">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-transparent border-0 pt-4 pb-0">
+                        <h5 class="fw-bold mb-0">Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-3">
+                            <a href="/invoices/create/"
+                                class="btn btn-primary btn-lg d-flex align-items-center justify-content-center text-white action-btn shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                    class="bi bi-plus-circle me-2" viewBox="0 0 16 16">
+                                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                                    <path
+                                        d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z" />
+                                </svg>
+                                Create New Invoice
+                            </a>
+                            <a href="/invoices/"
+                                class="btn btn-outline-primary btn-lg d-flex align-items-center justify-content-center action-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                    class="bi bi-archive me-2" viewBox="0 0 16 16">
+                                    <path
+                                        d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 12.5V5a1 1 0 0 1-1-1V2zm2 3v7.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V5H2zm13-3H1v2h14V2zM5 7.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5z" />
+                                </svg>
+                                View All Invoices
+                            </a>
+                            <a href="/products/"
+                                class="btn btn-outline-success btn-lg d-flex align-items-center justify-content-center action-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                                    class="bi bi-box-seam me-2" viewBox="0 0 16 16">
+                                    <path
+                                        d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2l-2.218-.887zm3.564 1.426L5.596 5 8 5.961 14.154 3.5l-2.404-.961zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.84l-6.5-2.6v7.922l6.5 2.6zM5.22 8.5h-.001a.5.5 0 0 0-.495.547l.427 4.275a.5.5 0 0 0 .996-.1l-.403-4.025a.5.5 0 0 0-.525-.697zm4.56 0h-.001a.5.5 0 0 0-.525.697l-.403 4.025a.5.5 0 0 0 .996.1l.427-4.275a.5.5 0 0 0-.495-.547z" />
+                                </svg>
+                                Manage Products
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Recent Invoices -->
+            <div class="col-md-8 order-md-1">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div
+                        class="card-header bg-transparent border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Recent Invoices</h5>
+                        <a href="/invoices/" class="btn btn-sm btn-link text-decoration-none px-0">View All →</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-0 rounded-start">Invoice #</th>
+                                        <th class="border-0">Date</th>
+                                        <th class="border-0">Customer</th>
+                                        <th class="border-0 text-end rounded-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for invoice in recent_invoices %}
+                                    <tr class="modern-row" onclick="window.location='/invoices/{{ invoice.pk }}/'">
+                                        <td><span class="fw-semibold text-primary">#{{ invoice.invoice_number }}</span>
+                                        </td>
+                                        <td class="text-muted">{{ invoice.date }}</td>
+                                        <td class="fw-medium">{{ invoice.customer.name }}</td>
+                                        <td class="text-end fw-bold">₹{{ invoice.total }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">No recent invoices found.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Modern Premium Dashboard Styles */
+        .summary-card {
+            border-radius: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        .bg-primary-gradient {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .bg-success-gradient {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .bg-info-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-icon {
+            right: -10px;
+            bottom: -15px;
+            transform: rotate(-10deg);
+        }
+
+        .action-btn {
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 123, 255, 0.2);
+        }
+
+        /* Modern table row */
+        .modern-row {
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 0.5rem;
+        }
+
+        .modern-row:hover td {
+            background-color: rgba(0, 123, 255, 0.05);
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0 4px;
+        }
+
+        td {
+            border-top: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 1rem 0.75rem !important;
+        }
+
+        td:first-child {
+            border-left: 1px solid #f0f0f0;
+            border-radius: 0.5rem 0 0 0.5rem;
+        }
+
+        td:last-child {
+            border-right: 1px solid #f0f0f0;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+
+        /* Dark Theme adjustments */
+        .dark-theme .bg-primary-gradient,
+        .dark-theme .bg-success-gradient,
+        .dark-theme .bg-info-gradient {
+            background-blend-mode: multiply;
+        }
+
+        .dark-theme th.rounded-start,
+        .dark-theme th.rounded-end,
+        .dark-theme .table-light {
+            background-color: #1a2238 !important;
+            color: #8b9eb7 !important;
+        }
+
+        .dark-theme td {
+            border-color: #22305a !important;
+        }
+
+        .dark-theme .modern-row:hover td {
+            background-color: rgba(79, 195, 247, 0.1);
+        }
+
+        .dark-theme .text-muted {
+            color: #8b9eb7 !important;
+        }
+
+        .dark-theme .card-header .fw-bold {
+            color: #e3e6ea;
+        }
+    </style>
+
+    <script>
+        // Set current date
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', options);
+    </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Mobile App Layout Settings -->
+<style>
+/* Native App-like structure for mobile */
+@media (max-width: 991px) {
+    body {
+        padding-top: 60px !important;
+        padding-bottom: 70px !important;
+    }
+    
+    /* Hide the standard top navbar entirely on mobile */
+    nav.navbar.navbar-expand-lg {
+        display: none !important;
+    }
+}
+
+.mobile-top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    z-index: 1040;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.dark-theme .mobile-top-header {
+    background: #0d1933;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 65px;
+    background: #ffffff;
+    box-shadow: 0 -2px 15px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1040;
+}
+
+.dark-theme .mobile-bottom-nav {
+    background: #18213a;
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.mobile-bottom-nav a {
+    color: #6c757d;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.dark-theme .mobile-bottom-nav a {
+    color: #8b9eb7;
+}
+
+.mobile-bottom-nav a.active {
+    color: #007bff;
+}
+
+.dark-theme .mobile-bottom-nav a.active {
+    color: #4fc3f7;
+}
+
+.mobile-bottom-nav a svg {
+    margin-bottom: 4px;
+}
+</style>
+
+<div class="mobile-top-header d-lg-none d-flex justify-content-between align-items-center px-3">
+    <h4 class="m-0 text-white fw-bold">BillIt</h4>
+    <div>
+        <button id="mobileThemeToggle" class="btn btn-sm btn-outline-light me-1" style="border: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-moon-stars" viewBox="0 0 16 16">
+              <path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278z"/>
+            </svg>
+        </button>
+        <a href="/logout/" class="btn btn-sm btn-light text-primary fw-bold">Logout</a>
+    </div>
+</div>
+
+<div class="mobile-bottom-nav d-lg-none">
+    <a href="/" class="{% if request.path == '/' %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-house" viewBox="0 0 16 16"><path d="M8.707 1.5a1 1 0 0 0-1.414 0L.646 8.146a.5.5 0 0 0 .708.708L2 8.207V13.5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5V8.207l.646.647a.5.5 0 0 0 .708-.708L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM13 7.207V13.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V7.207l5-5z"/></svg>
+        Home
+    </a>
+    <a href="/invoices/create/" class="{% if request.path == '/invoices/create/' %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
+        New
+    </a>
+    <a href="/invoices/" class="{% if request.path == '/invoices/' %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-receipt" viewBox="0 0 16 16"><path d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293..."></path><path d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v12a.5.5 0 0 1-.053.224l-.5 1a.5.5 0 0 1-.8.13L13 14.707l-.646.647a.5.5 0 0 1-.708 0L11 14.707l-.646.647a.5.5 0 0 1-.708 0L9 14.707l-.646.647a.5.5 0 0 1-.708 0L7 14.707l-.646.647a.5.5 0 0 1-.708 0L5 14.707l-.646.647a.5.5 0 0 1-.708 0L3 14.707l-.646.647a.5.5 0 0 1-.801-.13l-.5-1A.5.5 0 0 1 1 14V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27zm.217 1.338L2 2.118v11.764l.137.274.51-.51a.5.5 0 0 1 .707 0l.646.647.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.509.509.137-.274V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0l-.509-.51z"/></svg>
+        History
+    </a>
+    <a href="/products/" class="{% if request.path == '/products/' %}active{% endif %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-box-seam" viewBox="0 0 16 16"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2l-2.218-.887zm3.564 1.426L5.596 5 8 5.961 14.154 3.5l-2.404-.961zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.84l-6.5-2.6v7.922l6.5 2.6zM5.22 8.5h-.001a.5.5 0 0 0-.495.547l.427 4.275a.5.5 0 0 0 .996-.1l-.403-4.025a.5.5 0 0 0-.525-.697zm4.56 0h-.001a.5.5 0 0 0-.525.697l-.403 4.025a.5.5 0 0 0 .996.1l.427-4.275a.5.5 0 0 0-.495-.547z"/></svg>
+        Products
+    </a>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileThemeToggle = document.getElementById('mobileThemeToggle');
+    if (mobileThemeToggle) {
+        mobileThemeToggle.addEventListener('click', function() {
+            const body = document.body;
+            if (body.classList.contains('dark-theme')) {
+                body.classList.remove('dark-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+    }
+});
+</script>
+
+
+<!-- PWA Service Worker Registration -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(registration => {
+          console.log('ServiceWorker registration successful with scope: ', registration.scope);
+        })
+        .catch(err => {
+          console.log('ServiceWorker registration failed: ', err);
+        });
+    });
+  }
+</script>
+
+</body>
+
+</html>
